@@ -1,43 +1,38 @@
-// import { createSlice } from "@reduxjs/toolkit"; 
-// const todosSlice = createSlice({ 
-// name: "todos", 
-// initialState: [], 
-// reducers: { 
-// addTodo: (state, action) => { 
-// state.push(action.payload); 
-// }, 
-// removeTodo: (state, action) => { 
-//      return state.filter((t) => t.id !== action.payload); 
-//    }, 
-//  }, 
-// }); 
- 
-// export const { addTodo, removeTodo } = todosSlice.actions; 
-// export default todosSlice.reducer;
-import React, { useContext } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import AuthProvider, { AuthContext } from "./context/AuthContext";
-import AppDrawer from "./navigation/AppDrawer";
-import LoginScreen from "./screens/LoginScreen";
+import { useEffect, useState, useContext } from "react";
+import { View, StyleSheet, ActivityIndicator } from "react-native";
+import { initDB } from "./services/database";
+import { ThemeProvider, ThemeContext } from "./context/ThemeContext";
+import TodoListOfflineScreen from "./screens/TodoListOfflineScreen";
 
- 
-import { Provider } from "react-redux"; 
-import { store } from "./store/store"; 
- 
-function RootNavigator() { 
- const { user } = useContext(AuthContext); 
- 
- return user ? <AppDrawer /> : <LoginScreen />; 
-} 
- 
-export default function App() { 
- return ( 
-   <Provider store={store}> 
-     <AuthProvider> 
-       <NavigationContainer> 
-         <RootNavigator /> 
-       </NavigationContainer> 
-     </AuthProvider> 
-   </Provider> 
- ); 
-} 
+function MainApp() {
+  const { theme } = useContext(ThemeContext);
+
+  return (
+    <View style={[styles.container, theme === "dark" ? styles.dark : styles.light]}>
+      <TodoListOfflineScreen />
+    </View>
+  );
+}
+
+export default function App() {
+  const [dbReady, setDbReady] = useState(false);
+
+  useEffect(() => {
+    initDB();
+    setDbReady(true);
+  }, []);
+
+  if (!dbReady) return <ActivityIndicator size="large" />;
+
+  return (
+    <ThemeProvider>
+      <MainApp />
+    </ThemeProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, paddingTop: 40 },
+  light: { backgroundColor: "#ffffff" },
+  dark: { backgroundColor: "#121212" },
+});
