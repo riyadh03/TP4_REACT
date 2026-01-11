@@ -1,38 +1,19 @@
-import React, { useContext } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { AuthContext } from "../context/AuthContext";
+import { View, Text, TouchableOpacity } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 
-export default function AppBar({ title }) {
-  const { logout } = useContext(AuthContext);
+export default function AppBar({ title, back }) {
+  const navigation = useNavigation();
 
   return (
-    <View style={styles.appBar}>
-      <Text style={styles.title}>{title}</Text>
-
-      <TouchableOpacity onPress={logout}>
-        <Text style={styles.logout}>Logout</Text>
-      </TouchableOpacity>
+    <View style={{ flexDirection: "row", padding: 15, alignItems: "center", backgroundColor: "#2f80ed" }}>
+      {back && (
+        <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginRight: 10 }}>
+          <Text style={{ color: "#fff", fontSize: 18 }}>⬅️</Text>
+        </TouchableOpacity>
+      )}
+      <Text style={{ color: "#fff", fontSize: 20, fontWeight: "bold" }}>
+        {title}
+      </Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  appBar: {
-    height: 60,
-    backgroundColor: "#007AFF",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 15,
-    elevation: 4,
-  },
-  title: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  logout: {
-    color: "#fff",
-    fontSize: 16,
-  },
-});
